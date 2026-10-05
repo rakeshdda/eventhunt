@@ -1,6 +1,7 @@
 const express = require("express");
-
 const pool = require("../db");
+
+const authenticateToken = require("../middleware/auth");
 
 const router = express.Router();
 
@@ -20,12 +21,12 @@ const validateEvent = (req, res, next) => {
   next();
 };
 
-router.post("/", validateEvent, async (req, res) => {
+router.post("/", authenticateToken, validateEvent, async (req, res) => {
   try {
     const result = await pool.query(
       `INSERT INTO events
-        (title, description, category, event_date, price, city, venue)
-        VALUES ($1, $2, $3, $4, $5, $6, $7)
+        (title, description, category, event_date, price, city, venue, created_by)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
         RETURNING *`,
       [
         req.body.title,
@@ -35,6 +36,7 @@ router.post("/", validateEvent, async (req, res) => {
         req.body.price,
         req.body.city,
         req.body.venue,
+        req.user.userId,
       ],
     );
     res.status(201).json({
@@ -56,9 +58,12 @@ router.get("/", async (req, res) => {
 
     if (city && category) {
       const result = await pool.query(
-        `SELECT * FROM events
-                WHERE city ILIKE $1 AND category ILIKE $2
-                ORDER BY event_date`,
+        `SELECT  events.*,
+        users.name AS creator_name
+        FROM events
+        JOIN users ON events.created_by = users.id
+        WHERE city ILIKE $1 AND category ILIKE $2
+        ORDER BY event_date`,
         [city, category],
       );
 
@@ -66,9 +71,12 @@ router.get("/", async (req, res) => {
     }
     if (city) {
       const result = await pool.query(
-        `SELECT * FROM events
-                WHERE city ILIKE $1
-                ORDER BY event_date`,
+        `SELECT events.*,
+        users.name AS creator_name
+        FROM events
+        JOIN users ON events.created_by =users.id
+        WHERE city ILIKE $1
+        ORDER BY event_date`,
         [city],
       );
 
@@ -76,9 +84,12 @@ router.get("/", async (req, res) => {
     }
     if (category) {
       const result = await pool.query(
-        `SELECT * FROM events
-                WHERE category ILIKE  $1
-                ORDER BY event_date`,
+        `SELECT events.*,
+        users.name AS creator_name
+        FROM events
+        JOIN users ON events.created_by = users.id
+        WHERE category ILIKE $1
+        ORDER BY event_date`,
         [category],
       );
 
@@ -86,8 +97,11 @@ router.get("/", async (req, res) => {
     }
 
     const result = await pool.query(
-      `SELECT * FROM events
-                ORDER BY event_date`,
+      `SELECT events.*,
+      users.name AS creator_name
+      FROM events
+      JOIN users ON events.created_by = users.id
+      ORDER BY event_date`,
     );
 
     return res.json(result.rows);
@@ -100,7 +114,7 @@ router.get("/", async (req, res) => {
   }
 });
 
-router.put("/:id", validateEvent, async (req, res) => {
+router.put("/:id", authenticateToken, validateEvent, async (req, res) => {
   const { id } = req.params;
   try {
     const result = await pool.query(
@@ -112,7 +126,7 @@ router.put("/:id", validateEvent, async (req, res) => {
             price =$5,
             city= $6,
             venue= $7
-            WHERE id= $8
+            WHERE id= $8 AND created_by =$9
             RETURNING *`,
       [
         req.body.title,
@@ -123,6 +137,7 @@ router.put("/:id", validateEvent, async (req, res) => {
         req.body.city,
         req.body.venue,
         id,
+        req.user.userId,
       ],
     );
 
@@ -224,15 +239,15 @@ router.patch("/:id", async (req, res) => {
   }
 });
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", authenticateToken, async (req, res) => {
   const { id } = req.params;
 
   try {
     const result = await pool.query(
       `DELETE FROM events
-             WHERE id= $1
+             WHERE id= $1 AND created_by =$2
              RETURNING *`,
-      [id],
+      [id, req.user.userId],
     );
 
     if (result.rows.length === 0) {
