@@ -142,7 +142,7 @@ router.put("/:id", authenticateToken, validateEvent, async (req, res) => {
     );
 
     if (result.rows.length === 0) {
-      return res.status(404).json({
+      return res.status(403).json({
         message: "Event not found",
       });
     }
@@ -251,7 +251,7 @@ router.delete("/:id", authenticateToken, async (req, res) => {
     );
 
     if (result.rows.length === 0) {
-      return res.status(404).json({
+      return res.status(403).json({
         message: "Event not found",
       });
     }
