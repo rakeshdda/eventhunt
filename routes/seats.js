@@ -4,6 +4,7 @@ const authenticateToken = require("../middleware/auth");
 
 const redisClient = require("../redis");
 const pool = require("../db");
+const { refundPayment } = require("./payments");
 
 const router = express.Router();
 
@@ -170,10 +171,10 @@ router.post(
       await client.query("BEGIN");
 
       const result = await client.query(
-        `INSERT INTO bookings (user_id, event_id, seat_id, status)
-      VALUES ($1, $2, $3, $4)
-      RETURNING id, user_id, event_id, seat_id, status, created_at`,
-        [userId, eventId, seatId, "confirmed"],
+        `INSERT INTO bookings (user_id, event_id, seat_id, status, expires_at)
+      VALUES ($1, $2, $3, $4, NOW() + INTERVAL '6 hours')
+      RETURNING id, user_id, event_id, seat_id, status, created_at, expires_at`,
+        [userId, eventId, seatId, "pending"],
       );
 
       const bookingDetails = await client.query(
@@ -185,7 +186,8 @@ router.post(
                 e.title AS event_name,
                 b.seat_id,
                 b.status,
-                b.created_at
+                b.created_at,
+                b.expires_at
             FROM bookings b
             JOIN users u ON b.user_id = u.id
             JOIN events e ON b.event_id = e.id
@@ -224,6 +226,114 @@ router.post(
 
       return res.status(500).json({
         message: "Failed to confirm booking",
+      });
+    } finally {
+      if (client) {
+        client.release();
+      }
+    }
+  },
+);
+
+router.post(
+  "/bookings/:id/cancel",
+  authenticateToken,
+  async function (req, res) {
+    const userId = req.user.userId;
+    const bookingId = req.params.id;
+
+    let client;
+
+    try {
+      client = await pool.connect();
+      await client.query("BEGIN");
+
+      const result = await client.query(
+        `SELECT id, event_id, seat_id, status
+        FROM bookings
+        WHERE id =$1 AND user_id= $2
+        FOR UPDATE`,
+        [bookingId, userId],
+      );
+
+      if (result.rows.length === 0) {
+        await client.query("ROLLBACK");
+        return res.status(404).json({
+          message: "Booking not found",
+        });
+      }
+
+      const booking = result.rows[0];
+
+      const paymentResult = await client.query(
+        `SELECT id, amount, status
+        FROM payments
+        WHERE booking_id =$1
+        AND user_id =$2
+        AND status ='succeeded'
+        FOR UPDATE`,
+        [booking.id, userId],
+      );
+
+      const payment = paymentResult.rows[0];
+
+      if (booking.status === "cancelled") {
+        await client.query("ROLLBACK");
+        return res.status(200).json({
+          message: "Booking already cancelled",
+        });
+      }
+
+      if (booking.status !== "pending" && booking.status !== "confirmed") {
+        await client.query("ROLLBACK");
+        return res.status(409).json({
+          message: `Cannot cancel booking with status '${booking.status}'`,
+        });
+      }
+
+      await client.query(
+        `UPDATE bookings
+        SET status ='cancelled'
+        WHERE id =$1`,
+        [booking.id],
+      );
+
+      let refund = null;
+
+      if (payment) {
+        refund = await refundPayment(client, payment);
+      }
+
+      await client.query("COMMIT");
+
+      const owner = await redisClient.get(
+        `seat:${booking.event_id}:${booking.seat_id}`,
+      );
+
+      if (owner !== null && String(owner) === String(userId)) {
+        await redisClient.del(`seat:${booking.event_id}:${booking.seat_id}`);
+      }
+
+      return res.status(200).json({
+        message: refund
+          ? "Booking cancelled successfully and refund initiated"
+          : "Booking cancelled successfully",
+        bookingId: booking.id,
+        status: "cancelled",
+        refund: refund,
+      });
+    } catch (error) {
+      if (client) {
+        try {
+          await client.query("ROLLBACK");
+        } catch (rollbackError) {
+          console.log("Rollback failed:", rollbackError);
+        }
+      }
+
+      console.error(error);
+      return res.status(500).json({
+        message: "Failed to cancel booking",
       });
     } finally {
       if (client) {

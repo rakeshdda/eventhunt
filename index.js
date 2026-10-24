@@ -7,6 +7,8 @@ const redisClient = require("./redis");
 const eventRouter = require("./routes/events");
 const authRouter = require("./routes/auth");
 const seatRouter = require("./routes/seats");
+const paymentRouter = require("./routes/payments");
+const expirePendingBookings = require("./bookingExpiry");
 
 const app = express();
 const port = 3000;
@@ -23,8 +25,10 @@ app.use((req, res, next) => {
 app.use("/events", eventRouter);
 app.use("/auth", authRouter);
 app.use("/seats", seatRouter);
+app.use("/payments", paymentRouter);
 
 //redis
+
 redisClient
   .connect()
   .then(async function () {
@@ -33,6 +37,10 @@ redisClient
   .catch(function (err) {
     console.log(("Redis error:", err));
   });
+
+setInterval(() => {
+  expirePendingBookings();
+}, 60000);
 
 app.listen(port, () => {
   console.log("Server running on http://localhost:3000");
