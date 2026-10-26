@@ -266,11 +266,11 @@ router.post(
       const booking = result.rows[0];
 
       const paymentResult = await client.query(
-        `SELECT id, amount, status
-        FROM payments
-        WHERE booking_id =$1
-        AND user_id =$2
-        AND status ='succeeded'
+        `SELECT id, booking_id, amount, status, refund_idempotency_key, refund_status
+         FROM payments
+         WHERE booking_id = $1
+        AND user_id = $2
+        AND status = 'succeeded'
         FOR UPDATE`,
         [booking.id, userId],
       );

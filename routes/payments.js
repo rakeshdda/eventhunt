@@ -13,15 +13,70 @@ const fakeGateway = async () => {
   return Math.random() > 0.2;
 };
 
+const fakeRefundGateway = async function (refundKey) {
+  console.log("Processing refund with key:", refundKey);
+
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+
+  return {
+    success: true,
+    refundId: refundKey,
+  };
+};
+
 async function refundPayment(client, payment) {
+  if (
+    payment.refund_status === "succeeded" ||
+    payment.status === "refunded" ||
+    payment.redund_status === "failed"
+  ) {
+    return {
+      paymentId: payment.id,
+      bookingId: payment.booking_id,
+      amount: payment.amount,
+      status: "refunded",
+    };
+  }
+
   if (payment.status !== "succeeded") {
     throw new Error("PAYMENT_NOT_REFUNDABLE");
   }
 
+  const refundKey =
+    payment.refund_idempotency_key || `refund:payment:${payment.id}`;
+
   await client.query(
     `UPDATE payments
-    SET status ='refunded'
-    WHERE id =$1`,
+     SET refund_idempotency_key = $2,
+         refund_status = 'pending'
+     WHERE id = $1`,
+    [payment.id, refundKey],
+  );
+
+  const gatewayResult = await fakeRefundGateway(refundKey);
+
+  if (!gatewayResult.success) {
+    await client.query(
+      `UPDATE payments
+       SET refund_status = 'failed'
+       WHERE id = $1`,
+      [payment.id],
+    );
+
+    return {
+      paymentId: payment.id,
+      bookingId: payment.booking_id,
+      amount: payment.amount,
+      status: "refund_failed",
+    };
+  }
+
+  await client.query(
+    `UPDATE payments
+     SET status = 'refunded',
+         refund_status = 'succeeded',
+         refunded_at = NOW()
+     WHERE id = $1`,
     [payment.id],
   );
 
@@ -257,7 +312,8 @@ router.post("/:paymentId/refund", authenticateToken, async function (req, res) {
     await client.query("BEGIN");
 
     const result = await client.query(
-      `SELECT id, user_id, booking_id, amount, status
+      `SELECT id, user_id, booking_id, amount, status,
+      refund_idempotency_key, refund_status
       FROM payments
       WHERE id=$1 AND user_id=$2
       FOR UPDATE`,
@@ -273,7 +329,7 @@ router.post("/:paymentId/refund", authenticateToken, async function (req, res) {
 
     const payment = result.rows[0];
 
-    if (payment.status !== "succeeded") {
+    if (payment.status !== "succeeded" && payment.status !== "refunded") {
       await client.query("ROLLBACK");
 
       return res.status(409).json({
@@ -286,19 +342,25 @@ router.post("/:paymentId/refund", authenticateToken, async function (req, res) {
 
     await client.query("COMMIT");
 
-    return res.status(200).json({
-      message: "Refund processed successfully",
+    return res.status(refund.status === "refund_failed" ? 502 : 200).json({
+      message:
+        refund.status === "refund_failed"
+          ? "Refund failed; you can retry"
+          : "Refund processed successfully",
       paymentId: payment.id,
       bookingId: payment.booking_id,
       amount: payment.amount,
-      status: "refunded",
+      status: refund.status,
     });
   } catch (error) {
     if (client) {
-      await client.query("ROLLBACK");
-      console.error("Refund error:", error);
+      try {
+        await client.query("ROLLBACK");
+      } catch (rollbackError) {
+        console.error("Refund error:", rollbackError);
+      }
     }
-
+    console.error("Refund error:", error);
     return res.status(500).json({
       message: "Refund failed",
     });
