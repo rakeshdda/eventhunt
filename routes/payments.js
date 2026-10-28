@@ -123,12 +123,6 @@ router.post("/", authenticateToken, async function (req, res) {
     const booking = bookingResult.rows[0];
     const amount = booking.price;
 
-    if (booking.status !== "pending") {
-      return res.status(409).json({
-        message: "Booking is not pending; payment cannot be done",
-      });
-    }
-
     const previousPayment = await pool.query(
       `SELECT id, booking_id, amount, status
       FROM payments
@@ -158,6 +152,12 @@ router.post("/", authenticateToken, async function (req, res) {
         amount: payment.amount,
         status: payment.status,
         replayed: true,
+      });
+    }
+
+    if (booking.status !== "pending") {
+      return res.status(409).json({
+        message: "Booking is not pending; payment cannot be done",
       });
     }
 

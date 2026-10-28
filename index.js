@@ -9,11 +9,18 @@ const authRouter = require("./routes/auth");
 const seatRouter = require("./routes/seats");
 const paymentRouter = require("./routes/payments");
 const expirePendingBookings = require("./bookingExpiry");
+const cors = require("cors");
 
 const app = express();
 const port = 3000;
 
 app.use(express.json());
+
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+  }),
+);
 
 app.use((req, res, next) => {
   console.log(req.method);
