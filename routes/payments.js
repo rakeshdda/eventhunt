@@ -161,6 +161,20 @@ router.post("/", authenticateToken, async function (req, res) {
       });
     }
 
+    const eventCheck = await pool.query(
+      `SELECT id 
+      FROM events
+      WHERE id =$1
+      AND event_date > CURRENT_DATE`,
+      [booking.event_id],
+    );
+
+    if (eventCheck.rows.length === 0) {
+      return res.status(409).json({
+        message: "Bookings are closed for this event",
+      });
+    }
+
     const result = await pool.query(
       `INSERT INTO payments (user_id, booking_id, amount, idempotency_key)
       VALUES ($1, $2, $3, $4)

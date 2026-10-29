@@ -63,6 +63,7 @@ router.get("/", async (req, res) => {
         FROM events
         JOIN users ON events.created_by = users.id
         WHERE city ILIKE $1 AND category ILIKE $2
+        AND event_date > CURRENT_DATE
         ORDER BY event_date`,
         [city, category],
       );
@@ -76,6 +77,7 @@ router.get("/", async (req, res) => {
         FROM events
         JOIN users ON events.created_by =users.id
         WHERE city ILIKE $1
+        AND event_date > CURRENT_DATE
         ORDER BY event_date`,
         [city],
       );
@@ -89,6 +91,7 @@ router.get("/", async (req, res) => {
         FROM events
         JOIN users ON events.created_by = users.id
         WHERE category ILIKE $1
+        AND event_date > CURRENT_DATE
         ORDER BY event_date`,
         [category],
       );
@@ -101,6 +104,7 @@ router.get("/", async (req, res) => {
       users.name AS creator_name
       FROM events
       JOIN users ON events.created_by = users.id
+      WHERE event_date > CURRENT_DATE
       ORDER BY event_date`,
     );
 
@@ -159,8 +163,9 @@ router.put("/:id", authenticateToken, validateEvent, async (req, res) => {
   }
 });
 
-router.patch("/:id", async (req, res) => {
+router.patch("/:id", authenticateToken, async (req, res) => {
   const { id } = req.params;
+  const userId = req.user.userId;
 
   const { title, description, category, event_date, price, city, venue } =
     req.body;
@@ -205,17 +210,25 @@ router.patch("/:id", async (req, res) => {
     fields.push("venue");
     values.push(venue);
   }
-  values.push(id);
+
+  if (fields.length === 0) {
+    return res.status(400).json({
+      message: "No valid fields provided for update",
+    });
+  }
 
   const updateFields = fields
     .map((field, index) => `${field} = $${index + 1}`)
     .join(", ");
 
+  values.push(id, userId);
+
   try {
     const result = await pool.query(
       `UPDATE events
             SET ${updateFields}
-            WHERE id =$${values.length}
+            WHERE id =$${values.length - 1}
+            AND created_by =$${values.length}
             RETURNING *`,
       values,
     );

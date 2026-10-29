@@ -17,6 +17,19 @@ router.post(
       const seatId = req.params.seatId;
       const userId = req.user.userId;
 
+      const eventCheck = await pool.query(
+        `SELECT id
+        FROM events
+        WHERE id =$1
+        AND event_date > CURRENT_DATE`,
+        [eventId],
+      );
+      if (eventCheck.rows.length === 0) {
+        return res.status(409).json({
+          message: "Booking for this event is closed",
+        });
+      }
+
       const booking = await pool.query(
         `SELECT id
         FROM bookings
@@ -143,6 +156,19 @@ router.post(
     let client;
 
     try {
+      const eventCheck = await pool.query(
+        `SELECT id
+        FROM events
+        WHERE id =$1
+        AND event_date > CURRENT_DATE`,
+        [eventId],
+      );
+      if (eventCheck.rows.length === 0) {
+        return res.status(409).json({
+          message: "This event has already started or does not exist",
+        });
+      }
+
       const existingBooking = await pool.query(
         `SELECT id
          FROM bookings
