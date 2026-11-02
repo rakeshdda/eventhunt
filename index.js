@@ -11,8 +11,12 @@ const paymentRouter = require("./routes/payments");
 const expirePendingBookings = require("./bookingExpiry");
 const cors = require("cors");
 
+const { globalLimiter, authLimiter } = require("./middleware/rateLimiter");
+
 const app = express();
 const port = 3000;
+
+app.set("trust proxy", 1);
 
 app.use(express.json());
 
@@ -21,6 +25,9 @@ app.use(
     origin: "http://localhost:5173",
   }),
 );
+
+app.use(globalLimiter);
+app.use("/auth", authLimiter);
 
 app.use((req, res, next) => {
   console.log(req.method);
