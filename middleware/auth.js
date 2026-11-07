@@ -1,15 +1,13 @@
 const jwt = require("jsonwebtoken");
 
 function authenticateToken(req, res, next) {
-  const authHeader = req.headers.authorization;
+  const token = req.cookies.token;
 
-  if (!authHeader) {
+  if (!token) {
     return res.status(401).json({
       message: "Access token required",
     });
   }
-
-  const token = authHeader.split(" ")[1];
 
   try {
     const user = jwt.verify(token, process.env.JWT_SECRET);

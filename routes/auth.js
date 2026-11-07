@@ -4,6 +4,8 @@ const jwt = require("jsonwebtoken");
 const pool = require("../db");
 const redisClient = require("../redis");
 
+const authenticateToken = require("../middleware/auth");
+
 const { sendLoginOTP } = require("../utils/email");
 
 const { generateOTP, hashOTP } = require("../utils/otp");
@@ -229,9 +231,16 @@ router.post("/verify-login-otp", async function (req, res) {
       expiresIn: "1h",
     });
 
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 60 * 60 * 1000,
+      path: "/",
+    });
+
     return res.status(200).json({
       message: "Login successful",
-      token: token,
     });
   } catch (error) {
     console.log(error);
@@ -240,5 +249,24 @@ router.post("/verify-login-otp", async function (req, res) {
       message: "Something went wrong",
     });
   }
+});
+
+router.post("/logout", function (req, res) {
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+  });
+
+  return res.status(200).json({
+    message: "Logged out successfully",
+  });
+});
+
+router.get("/me", authenticateToken, function (req, res) {
+  return res.status(200).json({
+    user: req.user,
+  });
 });
 module.exports = router;

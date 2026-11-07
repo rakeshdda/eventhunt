@@ -9,22 +9,22 @@ const authRouter = require("./routes/auth");
 const seatRouter = require("./routes/seats");
 const paymentRouter = require("./routes/payments");
 const expirePendingBookings = require("./bookingExpiry");
-const cors = require("cors");
+
+const cookieParser = require("cookie-parser");
+
+const path = require("path");
 
 const { globalLimiter, authLimiter } = require("./middleware/rateLimiter");
 
 const app = express();
 const port = 3000;
 
+app.use(express.static(path.join(__dirname, "../frontend")));
+
 app.set("trust proxy", 1);
 
 app.use(express.json());
-
-app.use(
-  cors({
-    origin: "http://localhost:5173",
-  }),
-);
+app.use(cookieParser());
 
 app.use(globalLimiter);
 app.use("/auth", authLimiter);
