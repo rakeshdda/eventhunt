@@ -3,6 +3,7 @@ require("dotenv").config();
 const express = require("express");
 
 const redisClient = require("./redis");
+const pool = require("./db");
 
 const eventRouter = require("./routes/events");
 const authRouter = require("./routes/auth");
@@ -14,7 +15,11 @@ const cookieParser = require("cookie-parser");
 
 const path = require("path");
 
-const { globalLimiter, authLimiter } = require("./middleware/rateLimiter");
+const {
+  globalLimiter,
+  authLimiter,
+  seatLimiter,
+} = require("./middleware/rateLimiter");
 
 const app = express();
 const port = 3000;
@@ -26,8 +31,13 @@ app.set("trust proxy", 1);
 app.use(express.json());
 app.use(cookieParser());
 
+app.use(
+  ["/auth/login", "/auth/verify-login-top", "/auth/signup", "/auth/resned-otp"],
+  authLimiter,
+);
+
+app.use("/seats", seatLimiter);
 app.use(globalLimiter);
-app.use("/auth", authLimiter);
 
 app.use((req, res, next) => {
   console.log(req.method);
@@ -47,6 +57,10 @@ redisClient
   .connect()
   .then(async function () {
     console.log("Redis connected successfully");
+
+    app.listen(port, () => {
+      console.log("Server running on http://localhost:3000");
+    });
   })
   .catch(function (err) {
     console.log(("Redis error:", err));
@@ -55,7 +69,3 @@ redisClient
 setInterval(() => {
   expirePendingBookings();
 }, 60000);
-
-app.listen(port, () => {
-  console.log("Server running on http://localhost:3000");
-});

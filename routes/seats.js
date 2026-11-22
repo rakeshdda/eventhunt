@@ -8,6 +8,98 @@ const { refundPayment } = require("./payments");
 
 const router = express.Router();
 
+router.get(
+  "/events/:eventId/seats",
+  authenticateToken,
+  async function (req, res) {
+    try {
+      const eventId = req.params.eventId;
+      const userId = req.user.userId;
+
+      const eventResult = await pool.query(
+        `SELECT id, total_seats
+      FROM events
+      WHERE id =$1 AND has_seat =TRUE`,
+        [eventId],
+      );
+
+      if (eventResult.rows.length === 0) {
+        return res.status(404).json({
+          message: "Seating event not found",
+        });
+      }
+
+      const totalSeats = eventResult.rows[0].total_seats;
+
+      const bookingResult = await pool.query(
+        `SELECT seat_id
+         FROM bookings 
+         WHERE event_id = $1
+         AND (
+           status ='confirmed'
+         OR (status ='pending' AND expires_at > NOW()))`,
+        [eventId],
+      );
+
+      const bookedSeats = new Set(
+        bookingResult.rows.map(function (booking) {
+          return String(booking.seat_id);
+        }),
+      );
+
+      const seats = [];
+
+      const seatIds = [];
+
+      for (let i = 1; i <= totalSeats; i++) {
+        seatIds.push(String(i));
+      }
+
+      const keys = seatIds.map(function (seatId) {
+        return `seat:${eventId}:${seatId}`;
+      });
+
+      const owners = await redisClient.mGet(keys);
+
+      for (let i = 0; i < totalSeats; i++) {
+        const seatId = seatIds[i];
+
+        let status = "available";
+
+        if (bookedSeats.has(seatId)) {
+          status = "confirmed";
+        } else {
+          const owner = owners[i];
+
+          if (owner !== null) {
+            if (String(owner) === String(userId)) {
+              status = "selected";
+            } else {
+              status = "locked";
+            }
+          }
+        }
+
+        seats.push({
+          seat_id: seatId,
+          status: status,
+        });
+      }
+      return res.json({
+        event_id: eventId,
+        total_seats: totalSeats,
+        seats: seats,
+      });
+    } catch (error) {
+      console.error(error);
+
+      return res.status(500).json({
+        message: "Failed to fetch seat availability",
+      });
+    }
+  },
+);
+
 router.post(
   "/events/:eventId/seats/:seatId/lock",
   authenticateToken,
@@ -56,16 +148,22 @@ router.post(
       );
 
       if (result === "OK") {
+        const ttl = await redisClient.ttl(`seat:${eventId}:${seatId}`);
+
         return res.status(200).json({
           message: "Seat locked successfully",
+          expiresIn: ttl,
         });
       }
 
       const owner = await redisClient.get(`seat:${eventId}:${seatId}`);
 
       if (String(owner) === String(userId)) {
+        const ttl = await redisClient.ttl(`seat:${eventId}:${seatId}`);
+
         return res.status(200).json({
           message: "You already hold this seat",
+          expiresIn: ttl,
         });
       }
 
@@ -146,112 +244,77 @@ router.delete(
 );
 
 router.post(
-  "/events/:eventId/seats/:seatId/confirm",
+  "/events/:eventId/book",
   authenticateToken,
   async function (req, res) {
     const eventId = req.params.eventId;
-    const seatId = req.params.seatId;
     const userId = req.user.userId;
 
     let client;
-
     try {
-      const eventCheck = await pool.query(
-        `SELECT id
-        FROM events
-        WHERE id =$1
-        AND event_date > CURRENT_DATE`,
-        [eventId],
-      );
-      if (eventCheck.rows.length === 0) {
-        return res.status(409).json({
-          message: "This event has already started or does not exist",
-        });
-      }
-
-      const existingBooking = await pool.query(
-        `SELECT id
-         FROM bookings
-         WHERE event_id = $1
-         AND seat_id = $2
-         AND status IN ('pending', 'confirmed')
-          LIMIT 1`,
-        [eventId, seatId],
-      );
-
-      if (existingBooking.rows.length > 0) {
-        return res.status(409).json({
-          message: "This seat is already booked",
-        });
-      }
-      const owner = await redisClient.get(`seat:${eventId}:${seatId}`);
-
-      if (owner === null || String(owner) !== String(userId)) {
-        return res.status(403).json({
-          message: "You do not own this seat lock",
-        });
-      }
-
       client = await pool.connect();
 
       await client.query("BEGIN");
 
-      const result = await client.query(
-        `INSERT INTO bookings (user_id, event_id, seat_id, status, expires_at)
-      VALUES ($1, $2, $3, $4, NOW() + INTERVAL '6 hours')
-      RETURNING id, user_id, event_id, seat_id, status, created_at, expires_at`,
-        [userId, eventId, seatId, "pending"],
+      const eventCheck = await client.query(
+        `SELECT id, has_seat, price
+        FROM events
+        WHERE id=$1
+        AND event_date > CURRENT_DATE
+        AND has_seat =FALSE
+        FOR UPDATE`,
+        [eventId],
       );
 
-      const bookingDetails = await client.query(
-        `SELECT 
-                b.id AS booking_id,
-                b.user_id,
-                u.name AS user_name,
-                b.event_id,
-                e.title AS event_name,
-                b.seat_id,
-                b.status,
-                b.created_at,
-                b.expires_at
-            FROM bookings b
-            JOIN users u ON b.user_id = u.id
-            JOIN events e ON b.event_id = e.id
-            WHERE b.id = $1`,
-        [result.rows[0].id],
+      if (eventCheck.rows.length === 0) {
+        await client.query("ROLLBACK");
+
+        return res.status(409).json({
+          message: "This event is not available for booking",
+        });
+      }
+
+      const event = eventCheck.rows[0];
+
+      const orderResult = await client.query(
+        `INSERT INTO booking_orders
+        (user_id, event_id, total_amount, status, expires_at)
+        VALUES ($1, $2, $3, 'pending', NOW() + INTERVAL '10 minutes')
+        RETURNING id, user_id, event_id, total_amount, status, expires_at`,
+        [userId, eventId, event.price],
       );
+
+      const order = orderResult.rows[0];
+
+      const bookingResult = await client.query(
+        `INSERT INTO bookings
+      (user_id, event_id, seat_id, order_id, unit_price,  status, expires_at)
+      VALUES ($1, $2, NULL, $3, $4, 'pending', NOW() + INTERVAL '10 minutes')
+      RETURNING id, user_id, event_id, seat_id, order_id, unit_price,  status, expires_at`,
+        [userId, eventId, order.id, event.price],
+      );
+
+      const booking = bookingResult.rows[0];
 
       await client.query("COMMIT");
 
-      const currentOwner = await redisClient.get(`seat:${eventId}:${seatId}`);
-
-      if (String(currentOwner) === String(userId)) {
-        await redisClient.del(`seat:${eventId}:${seatId}`);
-      }
-
       return res.status(201).json({
-        message: "Booking confirmed",
-        booking: bookingDetails.rows[0],
+        message: "Booking is created successfully",
+        order: order,
+        booking: booking,
       });
     } catch (error) {
       if (client) {
         try {
           await client.query("ROLLBACK");
-        } catch (rollbackError) {
-          console.error("Rollback failed:", rollbackError);
+        } catch (Error) {
+          console.error("Rollback failed:", Error);
         }
       }
-
       console.error(error);
 
-      if (error.code === "23505") {
-        return res.status(409).json({
-          message: "This seat already has an active booking",
-        });
-      }
-
       return res.status(500).json({
-        message: "Failed to confirm booking",
+        message: "Failed to create booking order",
       });
     } finally {
       if (client) {
@@ -266,7 +329,13 @@ router.post(
   authenticateToken,
   async function (req, res) {
     const userId = req.user.userId;
-    const bookingId = req.params.id;
+    const bookingId = Number(req.params.id);
+
+    if (!Number.isSafeInteger(bookingId) || bookingId <= 0) {
+      return res.status(400).json({
+        message: "Invalid booking ID",
+      });
+    }
 
     let client;
 
@@ -275,10 +344,9 @@ router.post(
       await client.query("BEGIN");
 
       const result = await client.query(
-        `SELECT id, event_id, seat_id, status
+        `SELECT id , order_id, status
         FROM bookings
-        WHERE id =$1 AND user_id= $2
-        FOR UPDATE`,
+        WHERE id =$1 AND user_id =$2`,
         [bookingId, userId],
       );
 
@@ -289,77 +357,269 @@ router.post(
         });
       }
 
-      const booking = result.rows[0];
-
-      const paymentResult = await client.query(
-        `SELECT id, booking_id, amount, status, refund_idempotency_key, refund_status
-         FROM payments
-         WHERE booking_id = $1
-        AND user_id = $2
-        AND status = 'succeeded'
-        FOR UPDATE`,
-        [booking.id, userId],
-      );
-
-      const payment = paymentResult.rows[0];
+      let booking = result.rows[0];
 
       if (booking.status === "cancelled") {
         await client.query("ROLLBACK");
         return res.status(200).json({
-          message: "Booking already cancelled",
+          message: "Booking is already cancelled",
         });
       }
 
-      if (booking.status !== "pending" && booking.status !== "confirmed") {
+      if (booking.status === "confirmed") {
         await client.query("ROLLBACK");
+
+        return res.status(409).json({
+          message:
+            "This booking is confirmed, use the payment refund endpoint to request a refund.",
+        });
+      }
+
+      if (booking.status !== "pending") {
+        await client.query("ROLLBACK");
+
         return res.status(409).json({
           message: `Cannot cancel booking with status '${booking.status}'`,
         });
       }
 
-      await client.query(
-        `UPDATE bookings
-        SET status ='cancelled'
-        WHERE id =$1`,
-        [booking.id],
-      );
+      let cancelledBookings;
 
-      let refund = null;
+      if (booking.order_id !== null) {
+        const orderResult = await client.query(
+          `SELECT id
+          FROM booking_orders
+          WHERE id=$1
+          FOR UPDATE`,
+          [booking.order_id],
+        );
 
-      if (payment) {
-        refund = await refundPayment(client, payment);
+        if (orderResult.rows.length === 0) {
+          throw new Error("Booking order not found");
+        }
+
+        const orderBookings = await client.query(
+          `SELECT id, status
+          FROM bookings
+          WHERE order_id =$1 AND user_id =$2
+          ORDER BY id
+          FOR UPDATE`,
+          [booking.order_id, userId],
+        );
+
+        const hasConfirmedBooking = orderBookings.rows.some(function (item) {
+          return item.status === "confirmed";
+        });
+
+        if (hasConfirmedBooking) {
+          await client.query("ROLLBACK");
+          return res.status(409).json({
+            message:
+              "This order contains confirmed bookings. Use the payment refund endpoint for confirmed bookings.",
+          });
+        }
+
+        const updateResult = await client.query(
+          `UPDATE bookings
+            SET status ='cancelled',
+            expires_at =NULL
+            WHERE order_id =$1
+            AND user_id =$2
+            AND status ='pending'
+            RETURNING id`,
+          [booking.order_id, userId],
+        );
+
+        cancelledBookings = updateResult.rows.map(function (item) {
+          return item.id;
+        });
+
+        await client.query(
+          `UPDATE booking_orders
+           SET status = 'cancelled'
+          WHERE id = $1
+           AND status = 'pending'`,
+          [booking.order_id],
+        );
+      } else {
+        const updateResult = await client.query(
+          `UPDATE bookings 
+          SET status ='cancelled',
+          expires_at =NULL
+          WHERE id =$1
+          AND user_id =$2
+          AND status ='pending'
+          RETURNING id`,
+          [booking.id, userId],
+        );
+
+        cancelledBookings = updateResult.rows.map(function (item) {
+          return item.id;
+        });
       }
 
       await client.query("COMMIT");
 
-      const owner = await redisClient.get(
-        `seat:${booking.event_id}:${booking.seat_id}`,
-      );
-
-      if (owner !== null && String(owner) === String(userId)) {
-        await redisClient.del(`seat:${booking.event_id}:${booking.seat_id}`);
-      }
-
       return res.status(200).json({
-        message: refund
-          ? "Booking cancelled successfully and refund initiated"
-          : "Booking cancelled successfully",
-        bookingId: booking.id,
+        message: "booking order cancelled successfully",
         status: "cancelled",
-        refund: refund,
+        cancelledBookingIds: cancelledBookings,
       });
     } catch (error) {
       if (client) {
         try {
           await client.query("ROLLBACK");
         } catch (rollbackError) {
-          console.log("Rollback failed:", rollbackError);
+          console.error("Rollback failed:", rollbackError);
+        }
+      }
+      console.error(error);
+
+      return res.status(500).json({
+        message: "Failed to cancel booking",
+      });
+    } finally {
+      if (client) {
+        client.release();
+      }
+    }
+  },
+);
+
+router.post(
+  "/events/:eventId/checkout",
+  authenticateToken,
+  async function (req, res) {
+    const eventId = req.params.eventId;
+    const userId = req.user.userId;
+    const seatIds = req.body.seatIds;
+
+    let client;
+
+    try {
+      if (
+        !Array.isArray(seatIds) ||
+        seatIds.length === 0 ||
+        seatIds.some(function (id) {
+          return typeof id !== "string" || id.trim() === "";
+        }) ||
+        new Set(seatIds).size !== seatIds.length
+      ) {
+        return res.status(400).json({
+          message: "Please provide valid unique seat IDs",
+        });
+      }
+
+      const eventResult = await pool.query(
+        `SELECT id, price
+        FROM events
+        WHERE id =$1
+        AND has_seat =TRUE
+        AND event_date > CURRENT_DATE`,
+        [eventId],
+      );
+
+      if (eventResult.rows.length === 0) {
+        return res.status(409).json({
+          message: "Event is not available for booking",
+        });
+      }
+
+      const ticketPrice = Number(eventResult.rows[0].price);
+      const totalAmount = ticketPrice * seatIds.length;
+
+      const redisKeys = seatIds.map(function (seatId) {
+        return `seat:${eventId}:${seatId}`;
+      });
+
+      const owners = await redisClient.mGet(redisKeys);
+
+      const allLocksOwned = owners.every(function (owner) {
+        return String(owner) === String(userId);
+      });
+
+      if (!allLocksOwned) {
+        return res.status(403).json({
+          message: "You must hold the lock for every selected seat",
+        });
+      }
+
+      client = await pool.connect();
+      await client.query("BEGIN");
+
+      const orderResult = await client.query(
+        `INSERT INTO booking_orders
+      (user_id, event_id, total_amount, status,  expires_at)
+      VALUES ($1, $2, $3 , 'pending', NOW() + INTERVAL '10 minutes')
+      RETURNING id, user_id, event_id, total_amount, status, expires_at`,
+        [userId, eventId, totalAmount],
+      );
+
+      const order = orderResult.rows[0];
+
+      const bookings = [];
+
+      for (const seatId of seatIds) {
+        const bookingResult = await client.query(
+          `INSERT INTO bookings
+        (user_id, event_id, seat_id, order_id, unit_price, status, expires_at)
+        VALUES($1, $2, $3, $4, $5, 'pending', NOW() + INTERVAL '10 minutes')
+        RETURNING  id, seat_id, order_id, unit_price, status, expires_at`,
+          [userId, eventId, seatId, order.id, ticketPrice],
+        );
+        bookings.push(bookingResult.rows[0]);
+      }
+
+      const newOwners = await redisClient.mGet(redisKeys);
+
+      const verifyOwners = newOwners.every(function (owner) {
+        return String(owner) === String(userId);
+      });
+
+      if (!verifyOwners) {
+        throw new Error("One or more seat locks expired during checkout");
+      }
+
+      await client.query("COMMIT");
+
+      const lockOwner = await redisClient.mGet(redisKeys);
+
+      const keysToDelete = [];
+
+      for (let i = 0; i < redisKeys.length; i++) {
+        if (String(lockOwner[i]) === String(userId)) {
+          keysToDelete.push(redisKeys[i]);
+        }
+      }
+
+      if (keysToDelete.length > 0) {
+        await redisClient.del(keysToDelete);
+      }
+
+      return res.status(201).json({
+        message: "Checkout order created successfully",
+        order: order,
+        bookings: bookings,
+      });
+    } catch (error) {
+      if (client) {
+        try {
+          await client.query("ROLLBACK");
+        } catch (Error) {
+          console.error("Rollback failed:", Error);
         }
       }
 
       console.error(error);
+
+      if (error.code === "23505") {
+        return res.status(409).json({
+          message: "One or more selected seat are already booked",
+        });
+      }
+
       return res.status(500).json({
-        message: "Failed to cancel booking",
+        message: "Failed to create checkout order",
       });
     } finally {
       if (client) {
