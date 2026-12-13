@@ -1,191 +1,214 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Document</title>
-    <link rel="stylesheet" href="styles.css">
+
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+    />
+    <link rel="stylesheet" href="styles.css" />
 
     <script src="script.js" defer></script>
-</head>
-<body>
-    <div class ="container">
+  </head>
+  <body>
+    <div class="container">
+      <nav class="navbar">
+        <a href="/" class="logo"> Event<span>Hunt</span> </a>
 
-      <nav class="navbar"> 
-        <div class="logo">
-            <span class="logo-icon">🌫️</span>
-            <span>EventHunt</span>
-        </div>
-        
         <div class="nav-links">
-        <a href="">Events</a>
-        <a href="">Categories</a>
-        <a href="">My bookings</a>
-        <a href="" class="login-btn">Login</a>
+          <a href="#events-section">Events</a>
+          <div class="city-dropdown">
+            <button
+              class="city-dropdown-btn"
+              id="cityDropdownBtn"
+              type="button"
+            >
+              <span id="selectedCityLabel">Cities</span>
+              <span class="material-symbols-outlined city-arrow"
+                >keyboard_arrow_down</span
+              >
+            </button>
+
+            <div class="city-dropdown-menu" id="cityDropdownMenu">
+              <button type="button" data-city="all">All Cities</button>
+              <button type="button" data-city="Ahmedabad">Ahmedabad</button>
+
+              <button type="button" data-city="Bangalore">Bangalore</button>
+              <button type="button" data-city="Chandigarh">Chandigarh</button>
+              <button type="button" data-city="Chennai">Chennai</button>
+              <button type="button" data-city="Delhi">Delhi</button>
+              <button type="button" data-city="Goa">Goa</button>
+              <button type="button" data-city="Hyderabad">Hyderabad</button>
+              <button type="button" data-city="Jaipur">Jaipur</button>
+              <button type="button" data-city="Kolkata">Kolkata</button>
+              <button type="button" data-city="Ludhiana">Ludhiana</button>
+              <button type="button" data-city="Mumbai">Mumbai</button>
+              <button type="button" data-city="Pune">Pune</button>
+            </div>
+          </div>
+          <a href="/my-bookings.html" id="my-bookings">My bookings</a>
+          <a href="/my-events.html" id="my-events">My Events</a>
+          <a href="" class="login-btn">Login</a>
         </div>
       </nav>
 
-      <div class="auth-overlay" id ="authOverlay">
+      <div class="auth-overlay" id="authOverlay">
+        <div class="auth-modal">
+          <button class="close-btn" id="closeAuth">&times;</button>
 
-        <div class ="auth-modal">
-           <button class="close-btn" id="closeAuth">&times;</button>
+          <h2 id="authTitle">Welcome back</h2>
+          <p id="authSubtitle">Login to continue to EventHunt</p>
 
-           <h2 id="authTitle">Welcome back</h2>
-           <p id="authSubtitle">Login to continue to EventHunt</p>
-       
-
-        <div class="auth-tabs">
+          <div class="auth-tabs">
             <button class="auth-tab active" id="loginTab">Login</button>
             <button class="auth-tab" id="signupTab">Sign Up</button>
-        </div>
-
-        <form id="authForm">
-          
-          <div class="form-group" id="nameGroup" hidden>
-            <label for="name">Full name</label>
-            <input type="text" id="name" placeholder="Enter your name">
           </div>
 
-          <div class="form-group">
-            <label for="email">Email</label>
-            <input type="email" id="email" placeholder="Enter your email" required>
-          </div>
-
-          <div class="form-group" id="passwordGroup">
-
-            <label for="password">Password</label>
-            <div class="password-wrapper">
-            <input  type="password" id="password" placeholder="Enter your password" required minlength="8">
-            <button type="button" id="togglePassword">show</button>
+          <form id="authForm">
+            <div class="form-group" id="nameGroup" hidden>
+              <label for="name">Full name</label>
+              <input type="text" id="name" placeholder="Enter your name" />
             </div>
-          </div>
 
-          <div class="form-group" id="otpGroup" hidden>
-            <label for="otp">Email OTP</label>
-            <input type="text" id="otp" placeholder="Enter 6-digit OTP">
-          </div>
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input
+                type="email"
+                id="email"
+                placeholder="Enter your email"
+                required
+              />
+            </div>
 
-          <p id="authMessage"></p>
+            <div class="form-group" id="passwordGroup">
+              <label for="password">Password</label>
+              <div class="password-wrapper">
+                <input
+                  type="password"
+                  id="password"
+                  placeholder="Enter your password"
+                  required
+                  minlength="8"
+                />
+                <button type="button" id="togglePassword">show</button>
+              </div>
+            </div>
 
+            <div class="form-group" id="otpGroup" hidden>
+              <label for="otp">Email OTP</label>
+              <input type="text" id="otp" placeholder="Enter 6-digit OTP" />
+            </div>
 
-          <button type="submit" class="auth-submit" id="authSubmit">
-            Login
-          </button>
-        </form>
+            <p id="authMessage"></p>
 
-        <p class="auth-switch" id="authSwitch">
-          Don't have an account?
-          <a href="#" id="switchToSignup">Sign up</a>
-        </p>
+            <button type="submit" class="auth-submit" id="authSubmit">
+              Login
+            </button>
+          </form>
+
+          <p class="auth-switch" id="authSwitch">
+            Don't have an account?
+            <a href="#" id="switchToSignup">Sign up</a>
+          </p>
         </div>
       </div>
 
       <section class="hero">
-
         <div class="hero-content">
+          <div class="hero-badge">
+            <span class="material-symbols-outlined">Confirmation_number</span>
+            Book · Attend · Organize
+          </div>
 
-            <h1>Discover your next experience</h1>
-            <p>Book tickets to concerts, sports, meetups and more — instantly.</p>
+          <h1>
+            Discover Your Next <span class="hero-highlight">Experience</span>
+          </h1>
 
-            <div class="category-pills">
-              <button>🎵 Concerts</button>
-              <button>⚽ Sports</button>
-              <button>🎭 Comedy</button>
-              <button>🎪 Theatre</button>
-            </div>
+          <p>Book tickets to concerts, sports, meetups and more - instantly.</p>
 
-            <div class="search-box">
+          <div class="search-box">
+            <input
+              class="search-input"
+              id="eventSearchInput"
+              type="text"
+              placeholder="Search events, city or category"
+            />
+            <button type="button" id="eventSearchBtn">Search</button>
+          </div>
 
-            <input class="search-input" type="text" placeholder="Search events, city or catagory"></input>
-            <button>Search</button>
+          <div class="organizer-cta">
+            <a href="/post-event.html" class="post-event-btn">
+              <span>+</span>Post an Event
+            </a>
 
-            </div>
-
-            <div class="stats">
-              <div class="stat">
-                <strong>50+</strong>
-                <span>Events</span>
-              </div>
-            
-              <div class="stat">
-                <strong>10+</strong>
-                <span>Cities</span>
-              </div>
-            
-              <div class="stat">
-                <strong>1000+</strong>
-                <span>Tickets booked</span>
-              </div>
-            </div>
+            <p>
+              Have an event to organize? Create your event, manage bookings and
+              reach a wider audience.
+            </p>
+          </div>
         </div>
-
-        <div class="hero-image">
-          <!-- image will go here -->
-           <img src="images/hero-event.jpg" alt="Live-event"> 
-        </div>
-
-
       </section>
 
+      <section class="featured-events" id="events-section">
+        <div class="section-header">
+          <div>
+            <h2>Discover Events</h2>
+          </div>
 
-      <section class="featured-events">
+          <a href="#events-section" id="see-all-events">See all</a>
+        </div>
+        <span id="event-count">Loding events...</span>
 
-         <div class="section-header">
-          <h2>Popular events</h2>
-          <a href="#">See all</a>
-         </div>
+        <div class="event-grid" id="event-grid"></div>
 
-         <div class="event-grid">
+        <p id="no-events" hidden>No events found.</p>
+      </section>
 
-            <div class="event-card">
+      <section class="how-it-works">
+        <h2>How it works</h2>
 
-               <div class="event-image">
-                <img src="images/music-night.jpg" alt="music night">
-               </div>
-
-               <div class="event-info">
-                 <span class="event-catagory">CONCERT</span>
-                 <h3>Live Music Night</h3>
-                 <p>📍 Mumbai</p>
-                 <p>24 Aug, 2026</p>
-                 <strong>From ₹999</strong>
-               </div>
-
-            </div>
-
-            <div class="event-card">
-              <div class="event-image">
-                <img src="images/comedy.jpg" alt="comedy-show"> 
-              </div>
-            
-              <div class="event-info">
-                <span class="event-catagory">COMEDY</span>
-                <h3>Comedy Live</h3>
-                <p>📍 Delhi</p>
-                <p>29 Aug, 2026</p>
-                <strong>From ₹599</strong>
-              </div>
-            
-            </div>
-
-            <div class="event-card">
-            
-              <div class="event-image">
-                <img src="images/champions.jpg" alt ="cricket-match">
-              </div>
-            
-              <div class="event-info">
-                <span class="event-catagory">SPORTS</span>
-                <h3>Championship Match</h3>
-                <p>📍 Bengaluru</p>
-                <p>5 Aug, 2026</p>
-                <strong>From ₹799</strong>
-              </div>
-            
-            </div>
-
-         </div>
+        <div class="steps">
+          <div step class="step">
+            <span class="step-num">1</span>
+            <h3>Find an event</h3>
+            <p>Browse by city and category, or search by name.</p>
+          </div>
+          <div class="step">
+            <span class="step-num">2</span>
+            <h3>Pick your seats</h3>
+            <p>
+              We hold your seats for 3 minutes while you check out, so nobody
+              can grab then.
+            </p>
+          </div>
+          <div class="step">
+            <span class="step-num">3</span>
+            <h3>Pay and you're in</h3>
+            <p>Retries are safe. A double-click never charges you twice.</p>
+          </div>
+        </div>
       </section>
     </div>
-</body>
+
+    <footer class="site-footer">
+      <div>
+        <strong>EventHunt</strong>
+        <p>
+          Demo project. Payments are simulated, and no real money is charged.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a
+          href="https://github.com/rakeshdda/eventhub"
+          target="_blank"
+          rel="noopener"
+          >GitHub</a
+        >
+        <a href="#events-section">Events</a>
+      </div>
+    </footer>
+  </body>
 </html>

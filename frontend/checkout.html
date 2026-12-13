@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Checkout -EventHunt</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="checkout.css" />
+
+    <script src="checkout.js" defer></script>
+  </head>
+  <body>
+    <nav class="checkout-nav">
+      <h2>Event<span>Hunt</span></h2>
+      <div class="secure-label"><span>🔒</span> Secure Checkout</div>
+    </nav>
+
+    <main class="checkout-container">
+      <h1>Complete your booking</h1>
+      <p class="checkout-subtitle">
+        Review your booking and proceed to payment.
+      </p>
+
+      <section class="timer-card">
+        <div>
+          <p class="timer-label">Your booking is reserved</p>
+          <h2 id="countdown">10:00</h2>
+          <p class="timer-description">
+            Complete payment before your reservation expires.
+          </p>
+        </div>
+        <div class="timer-icon">⏳</div>
+      </section>
+
+      <section class="summary-card">
+        <p class="section-label">BOOKING SUMMARY</p>
+
+        <h2 id="event-title">Loading event...</h2>
+
+        <div class="event-info">
+          <p class="status-icon">
+            <span class="material-symbols-outlined">calendar_month</span>
+            <span id="event-date">Event date</span>
+          </p>
+
+          <p class="status-icon">
+            <span class="material-symbols-outlined">location_on</span>
+            <span id="event-location">Event venue</span>
+          </p>
+        </div>
+
+        <div class="summary-divider"></div>
+
+        <div class="summary-row">
+          <span>Order ID</span>
+          <span id="order-id">-</span>
+        </div>
+
+        <div class="summary-row">
+          <span>Ticket / seat</span>
+          <span id="selected-seats">-</span>
+        </div>
+
+        <div class="summary-row">
+          <span>Ticket price</span>
+          <span id="ticket-price">-</span>
+        </div>
+
+        <div class="summary-divider"></div>
+
+        <div class="total-row">
+          <span>Total amount</span>
+          <h2>₹<span id="total-amount">0</span></h2>
+        </div>
+      </section>
+
+      <button id="pay-btn" class="pay-btn">Proceed to Payment →</button>
+
+      <div id="payment-status" class="payment-status" hidden>
+        <span class="material-symbols-outlined status-icon">error</span>
+
+        <div>
+          <h3 id="payment-status-title">Payment failed</h3>
+          <p id="hold-status"></p>
+          <p></p>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

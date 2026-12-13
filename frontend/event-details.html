@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Event Details | EventHunt</title>
+    <link rel="stylesheet" href="styles.css" />
+
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+    />
+    <link rel="stylesheet" href="event-details.css" />
+    <script src="event-details.js" defer></script>
+  </head>
+  <body>
+    <nav class="navbar">
+      <a href="/" class="logo"> Event<span>Hunt</span> </a>
+
+      <div class="nav-links">
+        <a href="/#events-section">Events</a>
+
+        <a href="/my-bookings.html" id="my-bookings">My bookings</a>
+        <a href="/my-events.html" id="my-events">My Events</a>
+        <a href="#" class="login-btn">Login</a>
+      </div>
+    </nav>
+
+    <div class="auth-overlay" id="authOverlay">
+      <div class="auth-modal">
+        <button class="close-btn" id="closeAuth">&times;</button>
+
+        <h2 id="authTitle">Welcome back</h2>
+        <p id="authSubtitle">Login to continue to EventHunt</p>
+
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="loginTab">Login</button>
+          <button class="auth-tab" id="signupTab">Sign Up</button>
+        </div>
+
+        <form id="authForm">
+          <div class="form-group" id="nameGroup" hidden>
+            <label for="name">Full name</label>
+            <input type="text" id="name" placeholder="Enter your name" />
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input
+              type="email"
+              id="email"
+              placeholder="Enter your email"
+              required
+            />
+          </div>
+
+          <div class="form-group" id="passwordGroup">
+            <label for="password">Password</label>
+            <div class="password-wrapper">
+              <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                required
+                minlength="8"
+              />
+              <button type="button" id="togglePassword">show</button>
+            </div>
+          </div>
+
+          <div class="form-group" id="otpGroup" hidden>
+            <label for="otp">Email OTP</label>
+            <input type="text" id="otp" placeholder="Enter 6-digit OTP" />
+          </div>
+
+          <p id="authMessage"></p>
+
+          <button type="submit" class="auth-submit" id="authSubmit">
+            Login
+          </button>
+        </form>
+
+        <p class="auth-switch" id="authSwitch">
+          Don't have an account?
+          <a href="#" id="switchToSignup">Sign up</a>
+        </p>
+      </div>
+    </div>
+
+    <main class="event-details-container">
+      <section class="event-poster-section">
+        <div class="event-poster">
+          <img id="event-poster-img" src="" alt="Event poster" />
+
+          <div class="poster-overlay">
+            <h1 id="poster-title"></h1>
+            <p id="poster-venue"></p>
+            <p id="poster-date"></p>
+          </div>
+        </div>
+
+        <div class="event-organizer">
+          <span>Organized by</span>
+          <h3 id="organizer-name"></h3>
+        </div>
+      </section>
+
+      <section class="event-info-section">
+        <span id="event-category"></span>
+
+        <h1 id="event-title"></h1>
+
+        <h2>About this event</h2>
+        <p id="event-description"></p>
+
+        <div class="event-meta">
+          <p>
+            <span class="material-symbols-outlined">calendar_month</span>
+            <span id="event-date"></span>
+          </p>
+
+          <p>
+            <span class="material-symbols-outlined">location_on</span>
+            <span id="event-venue"></span>
+          </p>
+
+          <p>
+            <span class="material-symbols-outlined">location_city</span>
+            <span id="event-city"></span>
+          </p>
+        </div>
+
+        <p id="seat-availability"></p>
+
+        <div class="event-booking">
+          <h2>Ticket Price (In INR)</h2>
+          <p id="event-price"></p>
+
+          <button id="book-btn" type="button">Book Now</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <strong>EventHunt</strong>
+        <p>
+          Demo project. Payments are simulated, and no real money is charged.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a
+          href="https://github.com/rakeshdda/eventhub"
+          target="_blank"
+          rel="noopener"
+          >GitHub</a
+        >
+        <a href="/#events-section">Events</a>
+      </div>
+    </footer>
+  </body>
+</html>

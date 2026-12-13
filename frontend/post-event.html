@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Post events ||Eventhunt</title>
+
+    <link rel="stylesheet" href="post-event.css" />
+
+    <script src="post-event.js" defer></script>
+  </head>
+  <body>
+    <nav class="navbar">
+      <a href="/" class="logo"> Event<span>Hunt</span> </a>
+
+      <div class="nav-links">
+        <a href="/#events-section">Events</a>
+
+        <a href="/my-bookings.html">My bookings</a>
+        <a href="/my-events.html">My Events</a>
+      </div>
+
+      <a href="#" class="login-btn">Login</a>
+    </nav>
+
+    <div class="auth-overlay" id="authOverlay">
+      <div class="auth-modal">
+        <button class="close-btn" id="closeAuth">&times;</button>
+
+        <h2 id="authTitle">Welcome back</h2>
+        <p id="authSubtitle">Login to continue to EventHunt</p>
+
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="loginTab">Login</button>
+          <button class="auth-tab" id="signupTab">Sign Up</button>
+        </div>
+
+        <form id="authForm">
+          <div class="form-group" id="nameGroup" hidden>
+            <label for="name">Full name</label>
+            <input type="text" id="name" placeholder="Enter your name" />
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input
+              type="email"
+              id="email"
+              placeholder="Enter your email"
+              required
+            />
+          </div>
+
+          <div class="form-group" id="passwordGroup">
+            <label for="password">Password</label>
+            <div class="password-wrapper">
+              <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                required
+                minlength="8"
+              />
+              <button type="button" id="togglePassword">show</button>
+            </div>
+          </div>
+
+          <div class="form-group" id="otpGroup" hidden>
+            <label for="otp">Email OTP</label>
+            <input type="text" id="otp" placeholder="Enter 6-digit OTP" />
+          </div>
+
+          <p id="authMessage"></p>
+
+          <button type="submit" class="auth-submit" id="authSubmit">
+            Login
+          </button>
+        </form>
+
+        <p class="auth-switch" id="authSwitch">
+          Don't have an account?
+          <a href="#" id="switchToSignup">Sign up</a>
+        </p>
+      </div>
+    </div>
+
+    <main class="page-container">
+      <div class="page-heading">
+        <h1 id="formTitle">Create an Event</h1>
+        <p id="formSubtitle">
+          Share your event with people and start selling tickets.
+        </p>
+      </div>
+
+      <form id="eventForm">
+        <section class="form-section">
+          <h2>Basic information</h2>
+
+          <label for="title">Event Title</label>
+          <input type="text" id="title" name="title" required />
+
+          <label for="description">Description</label>
+          <textarea id="description" name="description" rows="t"></textarea>
+
+          <label for="category">Category</label>
+          <select id="category" name="category" required>
+            <option value="">Select category</option>
+            <option value="Music">Music</option>
+            <option value="Sports">Sports</option>
+            <option value="Technology">Technology</option>
+            <option value="Business">Business</option>
+            <option value="Education">Education</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Other">Other</option>
+          </select>
+        </section>
+
+        <section class="form-section">
+          <h2>Event Poster</h2>
+
+          <label for="poster">Upload Poster</label>
+          <input
+            type="file"
+            id="poster"
+            name="poster"
+            accept="image/jpeg,image/png,image/webp"
+          />
+          <p>JPG, PNG or WebP. Maximum size: 5 MB.</p>
+        </section>
+
+        <section class="form-section">
+          <h2>Date and Location</h2>
+
+          <label for="event_date">Event Date</label>
+          <input type="date" id="event_date" name="event_date" required />
+
+          <label for="event_time">Event Time</label>
+          <input type="time" id="event_time" name="event_time" required />
+
+          <label for="city">City</label>
+          <input type="text" id="city" name="city" required />
+
+          <label for="venue">Venue</label>
+          <input type="text" id="venue" name="venue" required />
+        </section>
+
+        <section class="form-section">
+          <h2>Ticket Information</h2>
+
+          <label for="event_type">Event Type</label>
+          <select id="event_type" name="event_type" required>
+            <option value="">Select event type</option>
+            <option value="seated">Seated Event</option>
+            <option value="general">General Admission</option>
+          </select>
+
+          <label for="price">Ticket Price (₹)</label>
+          <input
+            type="number"
+            id="price"
+            name="price"
+            min="0"
+            step="0.01"
+            required
+          />
+
+          <div id="capacity-container" hidden>
+            <label for="total_seats">Total Seats</label>
+            <input type="number" id="total_seats" name="total_seats" min="1" />
+          </div>
+        </section>
+
+        <button type="submit" id="createEventBtn">Create Event</button>
+
+        <p id="formMessage"></p>
+      </form>
+    </main>
+    <footer class="site-footer">
+      <div>
+        <strong>EventHunt</strong>
+        <p>
+          Demo project. Payments are simulated, and no real money is charged.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a
+          href="https://github.com/rakeshdda/eventhub"
+          target="_blank"
+          rel="noopener"
+          >GitHub</a
+        >
+        <a href="/#events-section">Events</a>
+      </div>
+    </footer>
+  </body>
+</html>

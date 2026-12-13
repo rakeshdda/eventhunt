@@ -1,0 +1,172 @@
+.event-details-container {
+  display: grid;
+  grid-template-columns: 45% 55%;
+  gap: 40px;
+  padding: 50px 6%;
+  max-width: 1400px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.event-poster-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.event-poster {
+  position: relative;
+  width: 100%;
+  height: 520px;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: #dce8ef;
+}
+
+.event-poster-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.poster-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 30px 24px;
+  box-sizing: border-box;
+  color: white;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
+}
+
+.poster-overlay h1 {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+.poster-overlay p {
+  margin: 5px 0;
+  font-size: 15px;
+}
+
+.event-organizer {
+  padding: 20px;
+  background-color: #f4f7f9;
+  border-radius: 14px;
+}
+
+.event-organizer span {
+  color: #64748b;
+  font-size: 14px;
+}
+.event-organizer h3 {
+  color: #16324f;
+  margin-top: 3px;
+}
+
+.event-info-section {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 15px;
+  color: #16324f;
+}
+
+#event-category {
+  width: fit-content;
+  padding: 7px 14px;
+  background-color: #e8f1f7;
+  color: #315b78;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.event-info-section > h1 {
+  font-size: 34px;
+  margin: 18px 0 28px;
+}
+.event-info-section h2 {
+  font-size: 21px;
+  margin-bottom: 12px;
+}
+
+#event-description {
+  color: #64748b;
+  font-size: 16px;
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+
+.event-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background-color: #f4f7f9;
+  border-radius: 12px;
+}
+.event-meta p {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #183653;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.event-meta .material-symbols-outlined {
+  font-size: 22px;
+  color: #367da8;
+  flex-shrink: 0;
+}
+
+#seat-availability {
+  color: #107435;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 15px;
+}
+
+.event-booking {
+  margin-top: auto;
+  padding-top: 30px;
+}
+
+#event-price {
+  font-size: 22px;
+  font-weight: 700;
+  color: #16324f;
+  margin: 10px 0 20px;
+}
+
+#book-btn {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 8px;
+  background-color: #16324f;
+  color: white;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#book-btn:hover {
+  background-color: #0d253b;
+}
+#book-btn:active {
+  background-color: #416b91;
+}
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 22px;
+  line-height: 1;
+  display: inline-block;
+  white-space: nowrap;
+  direction: ltr;
+  font-feature-settings: "liga";
+  -webkit-font-feature-settings: "liga";
+  -webkit-font-smoothing: antialiased;
+}

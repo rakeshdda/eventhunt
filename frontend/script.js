@@ -25,6 +25,9 @@ const passwordGroup = document.getElementById("passwordGroup");
 const otpGroup = document.getElementById("otpGroup");
 const otpInput = document.getElementById("otp");
 
+const cityDropdownBtn = document.getElementById("cityDropdownBtn");
+const cityDropdownMenu = document.getElementById("cityDropdownMenu");
+
 loginButton.addEventListener("click", async function (event) {
   event.preventDefault();
 
@@ -196,6 +199,11 @@ authForm.addEventListener("submit", async function (event) {
       loginButton.textContent = "Logout";
 
       authOverlay.style.display = "none";
+
+      if (redirectAfterLogin) {
+        window.location.href = redirectAfterLogin;
+        redirectAfterLogin = null;
+      }
     } else {
       authMessage.textContent = data.message;
       authMessage.style.color = "green";
@@ -229,5 +237,203 @@ async function checkAuthStatus() {
     loginButton.textContent = "Login";
   }
 }
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function (char) {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    };
+    return entities[char];
+  });
+}
+async function loadEvents(url = "/events") {
+  try {
+    const response = await fetch(url);
+    const events = await response.json();
+
+    const eventGrid = document.getElementById("event-grid");
+    const eventCount = document.getElementById("event-count");
+
+    eventGrid.innerHTML = "";
+
+    events.forEach(function (event) {
+      const card = document.createElement("div");
+      card.className = "event-card";
+
+      card.style.cursor = "pointer";
+
+      card.addEventListener("click", function () {
+        window.location.href = "/event-details.html?id=" + event.id;
+      });
+
+      card.innerHTML = `
+       <div class="event-image">
+          <img 
+             src="${esc(event.image_url) || "images/hero-event.jpg"}"
+             alt ="${esc(event.title)}"
+             >
+       </div>
+
+       <div class="event-info">
+          <span class="event-category">${esc(event.category)}</span>
+          <h3>${esc(event.title)}</h3>
+          <p>${esc(event.description) || ""}</p> 
+          <p>${esc(event.city)} . ${esc(event.category)}</p>
+          <p>${esc(event.event_date)}</p>
+          <strong>₹${esc(event.price)}</strong>
+       </div>
+      `;
+      eventGrid.appendChild(card);
+    });
+    eventCount.textContent = `${events.length} events available`;
+  } catch (error) {
+    console.error("Error loading event:", error);
+  }
+}
+
+loadEvents();
+
+document
+  .getElementById("my-bookings")
+  .addEventListener("click", async function (event) {
+    event.preventDefault();
+
+    try {
+      const response = await fetch("auth/me", {
+        credentials: "same-origin",
+      });
+
+      if (response.ok) {
+        window.location.href = "/my-bookings.html";
+        return;
+      }
+
+      redirectAfterLogin = "/my-bookings.html";
+
+      showLogin();
+
+      authForm.reset();
+
+      passwordGroup.hidden = false;
+      passwordInput.required = true;
+
+      otpGroup.hidden = true;
+      otpInput.required = false;
+
+      authSubmit.textContent = "Login";
+      authMessage.textContent = "";
+
+      authOverlay.style.display = "flex";
+    } catch (error) {
+      console.error("Authentication check failed:", error);
+    }
+  });
+
+document
+  .getElementById("my-events")
+  .addEventListener("click", async function (event) {
+    event.preventDefault();
+
+    try {
+      const response = await fetch("auth/me", {
+        credentials: "same-origin",
+      });
+
+      if (response.ok) {
+        window.location.href = "/my-events.html";
+        return;
+      }
+
+      redirectAfterLogin = "/my-events.html";
+
+      showLogin();
+
+      authForm.reset();
+
+      passwordGroup.hidden = false;
+      passwordInput.required = true;
+
+      otpGroup.hidden = true;
+      otpInput.required = false;
+
+      authSubmit.textContent = "Login";
+      authMessage.textContent = "";
+
+      authOverlay.style.display = "flex";
+    } catch (error) {
+      console.error("Authentication check failed:", error);
+    }
+  });
+
+const cityOptions = cityDropdownMenu.querySelectorAll("button");
+const selectedCityLabel = document.getElementById("selectedCityLabel");
+
+cityDropdownBtn.addEventListener("click", function () {
+  cityDropdownMenu.classList.toggle("show");
+  cityDropdownBtn.classList.toggle("active");
+});
+
+cityOptions.forEach(function (button) {
+  button.addEventListener("click", async function () {
+    const selectedCity = button.dataset.city;
+
+    if (selectedCity === "all") {
+      selectedCityLabel.textContent = "Cities";
+      await loadEvents("/events");
+    } else {
+      selectedCityLabel.textContent = selectedCity;
+      await loadEvents("/events?city=" + encodeURIComponent(selectedCity));
+    }
+
+    cityDropdownMenu.classList.remove("show");
+    cityDropdownBtn.classList.remove("active");
+
+    document.getElementById("events-section").scrollIntoView({
+      behavior: "smooth",
+    });
+  });
+});
+
+document.addEventListener("click", function (event) {
+  if (
+    !cityDropdownBtn.contains(event.target) &&
+    !cityDropdownMenu.contains(event.target)
+  ) {
+    cityDropdownMenu.classList.remove("show");
+    cityDropdownBtn.classList.remove("active");
+  }
+});
+
+
+const eventSearchBtn = document.getElementById("eventSearchBtn");
+
+eventSearchBtn.addEventListener("click", async function () {
+  const searchInput = document.getElementById("eventSearchInput").value.trim();
+
+  let url = "/events?";
+
+  if (selectedCity) {
+    url += "city=" + encodeURIComponent(selectedCity) + "&";
+  }
+
+  if (searchInput) {
+    url += "search=" + encodeURIComponent(searchInput);
+  }
+
+  await loadEvents(url);
+
+  document.getElementById("events-section").scrollIntoView({
+    behavior: "smooth",
+  });
+});
 
 checkAuthStatus();
+
+window.addEventListener("pageshow", function (event) {
+  if (event.persisted) {
+    checkAuthStatus();
+  }
+});

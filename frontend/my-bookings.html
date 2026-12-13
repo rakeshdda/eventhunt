@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Bookings | EventHunt</title>
+
+    <link rel="stylesheet" href="my-bookings.css" />
+    <link rel="stylesheet" href="styles.css" />
+
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+    />
+
+    <script src="my-bookings.js" defer></script>
+  </head>
+  <body>
+    <nav class="navbar">
+      <a href="/" class="logo"> Event<span>Hunt</span> </a>
+
+      <div class="nav-links">
+        <a href="/#events-section">Events</a>
+        <a href="/my-bookings.html" class="active">My Bookings</a>
+        <a href="/my-events.html" id="my-events">My Events</a>
+      </div>
+
+      <a href="/" class="login-btn">Logout</a>
+    </nav>
+
+    <main class="bookings-container">
+      <section class="bookings-header">
+        <div>
+          <h1>My Bookings</h1>
+          <p>Manage your event bookings.</p>
+        </div>
+      </section>
+
+      <section class="booking-tabs">
+        <button class="tab-btn active" data-tab="upcoming">
+          <span class="material-symbols-outlined">pending_actions</span>
+          UPCOMING
+        </button>
+
+        <button class="tab-btn" data-tab="cancelled">
+          <span class="material-symbols-outlined">cancel</span>
+          CANCELLED
+        </button>
+
+        <button class="tab-btn" data-tab="completed">
+          <span class="material-symbols-outlined">task_alt</span>
+          COMPLETED
+        </button>
+      </section>
+
+      <section class="bookings-list" id="bookings-list">
+        <div class="loadings-state" id="loadings-state">
+          Loading your bookings...
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <strong>EventHunt</strong>
+        <p>
+          Demo project. Payments are simulated, and no real money is charged.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a
+          href="https://github.com/rakeshdda/eventhub"
+          target="_blank"
+          rel="noopener"
+          >GitHub</a
+        >
+        <a href="/#events-section">Events</a>
+      </div>
+    </footer>
+  </body>
+</html>

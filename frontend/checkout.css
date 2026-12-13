@@ -1,0 +1,202 @@
+body {
+  background: #101827;
+  color: #ffffff;
+}
+
+.checkout-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 8%;
+  border-bottom: 1px solid #293548;
+}
+
+.checkout-nav h2 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.checkout-nav h2 span {
+  color: #60a5fa;
+}
+
+.secure-label {
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.checkout-container {
+  width: 90%;
+  max-width: 1220px;
+  margin: 45px auto;
+}
+.checkout-container h1 {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.checkout-subtitle {
+  color: #94a3b8;
+  margin-bottom: 28px;
+}
+
+.timer-card,
+.summary-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 22px;
+}
+.timer-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.timer-label,
+.section-label {
+  color: #93c5fd;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.timer-card h2 {
+  color: #e6b12b;
+  font-size: 36px;
+  margin: 12px 0;
+}
+.timer-description {
+  color: #cbd5e1;
+  font-size: 18px;
+  margin: 0;
+}
+.timer-icon {
+  font-size: 36px;
+}
+
+.summary-card h2 {
+  font-size: 23px;
+  margin: 18px 0;
+}
+
+.event-info {
+  color: #cbd5e1;
+  font-size: 14px;
+}
+.event-info p {
+  margin: 12px 0;
+}
+.summary-divider {
+  height: 1px;
+  background: #334155;
+  margin: 20px 0;
+}
+.summary-row,
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.summary-row span:first-child,
+.total-row span {
+  color: #cbd5e1;
+}
+
+.summary-row span:last-child {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.total-row h2 {
+  margin: 0;
+  font-size: 25px;
+}
+
+.pay-btn {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 9px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pay-btn {
+  background: #2563eb;
+  color: white;
+  margin-bottom: 12px;
+}
+
+.pay-btn:hover {
+  background: #1d4ed8;
+}
+
+.pay-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.hold-status {
+  text-align: center;
+  color: #fbbf24;
+  font-size: 14px;
+  margin-top: 18px;
+}
+
+.payment-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  margin-top: 12px;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.payment-status[hidden] {
+  display: none;
+}
+
+.status-icon {
+  color: #f87171;
+  font-size: 26px;
+}
+
+.payment-status h3 {
+  color: #fca5a5;
+  font-size: 16px;
+  margin: 0 0 6px;
+}
+
+.payment-status p {
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.status-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.status-icon .material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-size: 22px;
+  font-weight: normal;
+  line-height: 1;
+  font-feature-settings: "liga";
+  color: #8bbcff;
+}
+
+#event-date,
+#event-location {
+  color: #dce8f5;
+  font-size: 20px;
+  font-weight: 500;
+}

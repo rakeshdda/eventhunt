@@ -1,0 +1,382 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background-color: #ffffff;
+  color: #183653;
+}
+main {
+  min-height: 80vh;
+}
+
+.navbar {
+  display: flex;
+  align-items: center;
+  padding: 18px 5.5%;
+  background-color: #ffffff;
+  border-bottom: 1px solid #eeeeee;
+
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: 700;
+  color: #183653;
+  text-decoration: none;
+}
+
+.logo span {
+  color: #367da8;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 42px;
+  margin-left: auto;
+  margin-right: 42px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: #183653;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.nav-links a:hover {
+  color: #367da8;
+  transition: color 0.2s ease;
+}
+.nav-links a.active {
+  font-weight: 700;
+}
+
+.nav-links .login-btn {
+  background-color: #183653;
+  color: #ffffff;
+  padding: 11px 23px;
+  border-radius: 8px;
+}
+.login-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #183653;
+  color: #ffffff !important;
+  padding: 11px 23px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
+}
+
+.login-btn:hover {
+  background-color: #0d253b;
+  color: #ffffff !important;
+}
+
+.bookings-container {
+  max-width: 1200px;
+  margin: 55px auto;
+  padding: 0 25px;
+}
+
+.bookings-header {
+  margin-bottom: 30px;
+}
+
+.bookings-header h1 {
+  font-size: 34px;
+  margin-bottom: 10px;
+  color: #183653;
+}
+
+.bookings-header p {
+  font-size: 16px;
+  color: #64748b;
+}
+
+.booking-tabs {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 30px;
+}
+
+.tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 14px 4px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: #64748b;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab-btn .material-symbols-outlined {
+  font-size: 20px;
+}
+
+.tab-btn.active {
+  color: #183653;
+  border-bottom-color: #183653;
+}
+
+#bookings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+#bookings-list .booking-item {
+  margin-bottom: 0;
+  width: 100%;
+}
+.tab-btn span {
+  background-color: #eaf2f8;
+  color: #183653;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.loading-state {
+  text-align: center;
+  padding: 50px 20px;
+  color: #64748b;
+  font-size: 16px;
+}
+
+.booking-item {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 13px;
+  box-shadow: 0 3px 12px rgba(24, 54, 83, 0.04);
+}
+
+.booking-top {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+.booking-poster {
+  width: 180px;
+  height: 125px;
+  object-fit: cover;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+
+.booking-details {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.booking-details h3 {
+  font-size: 21px;
+  font-weight: 700;
+  color: #183653;
+}
+
+.booking-details p {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  color: #64748b;
+}
+
+.booking-details .material-symbols-outlined {
+  font-size: 19px;
+  color: #367da8;
+}
+
+.booking-divider {
+  width: 100%;
+  height: 1px;
+  background: #e5e7eb;
+}
+
+.booking-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.booking-info {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.booking-info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.booking-reference,
+.booking-seat {
+  align-items: flex-start;
+}
+
+.booking-status,
+.booking-price {
+  align-items: flex-end;
+  margin-right: 8px;
+}
+
+.info-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #94a3b8;
+}
+
+.info-value {
+  font-size: 15px;
+  font-weight: 600;
+  color: #183653;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-badge.confirmed {
+  background: #e8f5ed;
+  color: #25804a;
+}
+
+.status-badge.cancelled,
+.status-badge.expired {
+  background: #fcebea;
+  color: #c0392b;
+}
+
+.status-badge.processing {
+  background: #fff4dc;
+  color: #a66a00;
+}
+.status-badge.refunded {
+  background: #eaf2f8;
+  color: #367da8;
+}
+
+.status-badge.default {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.booking-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.booking-action {
+  border: none;
+  border-radius: 7px;
+  padding: 11px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.booking-action:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.refund-action {
+  background: #183653;
+  color: #ffffff;
+}
+
+.refund-action:hover {
+  background: #244e72;
+}
+
+.cancel-action {
+  background: #ffffff;
+  color: #c0392b;
+  border: 1px solid #c0392b;
+}
+
+.cancel-action:hover {
+  background: #fdf0ef;
+}
+
+.empty-state,
+.error-state {
+  text-align: center;
+  padding: 50px 20px;
+  color: #64748b;
+  font-size: 16px;
+}
+
+.toast {
+  position: fixed;
+  top: 25px;
+  right: 25px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 300px;
+  max-width: 380px;
+  padding: 16px 20px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-left: 5px solid #25804a;
+  border-radius: 9px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
+  z-index: 1000;
+  opacity: 0;
+  transform: translateX(120%);
+  transition: all 0.3s ease;
+  pointer-events: none;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(0);
+}
+.toast.error {
+  border-left-color: #c0392b;
+}
+
+.toast.warning {
+  border-left-color: #d99a20;
+}
+
+.toast-message {
+  font-size: 14px;
+  color: #183653;
+  line-height: 1.5;
+}
