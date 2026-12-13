@@ -12,15 +12,18 @@
   "type": "commonjs",
   "dependencies": {
     "bcrypt": "^6.0.0",
+    "cloudinary": "^2.11.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^18.0.1",
     "express": "^5.2.1",
     "express-rate-limit": "^8.7.2",
     "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
     "pg": "^8.23.0",
     "redis": "^6.3.0",
-    "resend": "^6.37.0"
+    "resend": "^6.37.0",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

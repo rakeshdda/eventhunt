@@ -11,17 +11,18 @@ const validateEvent = (req, res, next) => {
     !req.body.category ||
     !req.body.city ||
     !req.body.venue ||
-    !req.body.event_date
+    !req.body.event_date ||
+    !req.body.event_time
   ) {
     return res.status(400).json({
-      message: " title ,category, city , venue and date are required",
+      message: " Title ,category, city , venue ,date and time are required",
     });
   }
 
   if (req.body.has_seat === true) {
     if (
       !Number.isSafeInteger(req.body.total_seats) ||
-      req.body.total_seat <= 0
+      req.body.total_seats <= 0
     ) {
       return res.status(400).json({
         message: "total seat must be positive number for a seated event",
@@ -36,15 +37,16 @@ router.post("/", authenticateToken, validateEvent, async (req, res) => {
   try {
     const result = await pool.query(
       `INSERT INTO events
-        (title, description, category, event_date, price, city, venue,
+        (title, description, category, event_date, event_time, price, city, venue,
         created_by, image_url, has_seat, total_seats)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
       RETURNING *`,
       [
         req.body.title,
         req.body.description,
         req.body.category,
         req.body.event_date,
+        req.body.event_time,
         req.body.price,
         req.body.city,
         req.body.venue,
@@ -202,6 +204,29 @@ router.get("/", async (req, res) => {
   }
 });
 
+router.get("/mine", authenticateToken, async function (req, res) {
+  const userId = req.user.userId;
+
+  try {
+    const result = await pool.query(
+      `SELECT * 
+      FROM events 
+      WHERE created_by =$1
+      ORDER BY (event_date < CURRENT_DATE),
+               CASE WHEN event_date >=  CURRENT_DATE THEN event_date END ASC,
+               event_date DESC`,
+      [userId],
+    );
+    return res.json(result.rows);
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      message: "failed to fetch events",
+    });
+  }
+});
+
 router.get("/:id", async function (req, res) {
   try {
     const { id } = req.params;
@@ -259,23 +284,27 @@ router.put("/:id", authenticateToken, validateEvent, async (req, res) => {
             description= $2,
             category = $3,
             event_date= $4,
-            price =$5,
-            city= $6,
-            venue= $7,
-            image_url =$8,
-            has_seat =$9,
-            WHERE id= $10 AND created_by =$11
+            event_time=$5,
+            price =$6,
+            city= $7,
+            venue= $8,
+            image_url =$9,
+            has_seat =$10,
+            total_seats =$11
+            WHERE id= $12 AND created_by =$13
             RETURNING *`,
       [
         req.body.title,
         req.body.description,
         req.body.category,
         req.body.event_date,
+        req.body.event_time,
         req.body.price,
         req.body.city,
         req.body.venue,
-        req.image_url,
-        req.has_seat,
+        req.body.image_url,
+        req.body.has_seat,
+        req.body.total_seats,
         id,
         req.user.userId,
       ],
@@ -308,11 +337,13 @@ router.patch("/:id", authenticateToken, async (req, res) => {
     description,
     category,
     event_date,
+    event_time,
     price,
     city,
     venue,
     image_url,
     has_seat,
+    total_seats,
   } = req.body;
 
   const fields = [];
@@ -343,6 +374,10 @@ router.patch("/:id", authenticateToken, async (req, res) => {
     fields.push("event_date");
     values.push(event_date);
   }
+  if (event_time !== undefined) {
+    fields.push("event_time");
+    values.push(event_time);
+  }
   if (price !== undefined) {
     fields.push("price");
     values.push(price);
@@ -363,6 +398,11 @@ router.patch("/:id", authenticateToken, async (req, res) => {
   if (has_seat !== undefined) {
     fields.push("has_seat");
     values.push(has_seat);
+  }
+
+  if (total_seats !== undefined) {
+    fields.push("total_seats");
+    values.push(total_seats);
   }
 
   if (fields.length === 0) {

@@ -274,9 +274,9 @@ router.post("/", authenticateToken, async function (req, res) {
 
       const bookingCheck = await client.query(
         `SELECT id, status
-        FROM bookings
+         FROM bookings
          WHERE order_id = $1 AND user_id = $2
-           FOR UPDATE`,
+         FOR UPDATE`,
         [order.id, userId],
       );
 
@@ -340,7 +340,7 @@ router.post("/", authenticateToken, async function (req, res) {
         await client.query(
           `UPDATE bookings 
           SET status= 'confirmed',
-              expires_at = NULL
+          expires_at = NULL
           WHERE order_id =$1
           AND user_id =$2`,
           [order.id, userId],
@@ -454,8 +454,8 @@ router.post(
 
       const keyCheck = await client.query(
         `SELECT id, payment_id, booking_id, status
-   FROM refunds
-   WHERE idempotency_key = $1`,
+        FROM refunds
+         WHERE idempotency_key = $1`,
         [idempotencyKey],
       );
 

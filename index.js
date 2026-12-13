@@ -9,6 +9,7 @@ const eventRouter = require("./routes/events");
 const authRouter = require("./routes/auth");
 const seatRouter = require("./routes/seats");
 const paymentRouter = require("./routes/payments");
+const uploadRouter = require("./routes/upload");
 const expirePendingBookings = require("./bookingExpiry");
 
 const cookieParser = require("cookie-parser");
@@ -50,6 +51,8 @@ app.use("/events", eventRouter);
 app.use("/auth", authRouter);
 app.use("/seats", seatRouter);
 app.use("/payments", paymentRouter);
+
+app.use("/upload", uploadRouter);
 
 //redis
 

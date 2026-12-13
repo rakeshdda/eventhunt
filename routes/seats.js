@@ -122,20 +122,70 @@ router.post(
         });
       }
 
-      const booking = await pool.query(
-        `SELECT id
+      const client = await pool.connect();
+
+      try {
+        await client.query("BEGIN");
+
+        await client.query(
+          `UPDATE bookings
+        SET status ='expired'
+        WHERE event_id =$1
+        AND seat_id=$2
+        AND status ='pending'
+        AND expires_at <= NOW()`,
+          [eventId, seatId],
+        );
+
+        await client.query(
+          `UPDATE booking_orders bo
+         SET status ='expired'
+         WHERE bo.status ='pending'
+
+         AND EXISTS (
+         SELECT 1 FROM 
+         bookings b 
+         WHERE b.order_id = bo.id
+         )
+         
+         AND NOT EXISTS (
+         SELECT 1
+         FROM bookings b
+         WHERE b.order_id =bo.id
+         AND b.status <> 'expired'
+         )
+         AND EXISTS (
+         SELECT 1 
+         FROM bookings b
+         WHERE b.order_id = bo.id
+         AND b.event_id =$1
+         AND b.seat_id =$2
+         )`,
+          [eventId, seatId],
+        );
+
+        const booking = await client.query(
+          `SELECT id
         FROM bookings
         WHERE event_id =$1
         AND  seat_id= $2
         AND status IN ('pending', 'confirmed')
         LIMIT 1`,
-        [eventId, seatId],
-      );
+          [eventId, seatId],
+        );
 
-      if (booking.rows.length > 0) {
-        return res.status(409).json({
-          message: "This seat is already booked",
-        });
+        await client.query("COMMIT");
+
+        if (booking.rows.length > 0) {
+          return res.status(409).json({
+            message: "This seat is already booked",
+          });
+        }
+      } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+      } finally {
+        client.release();
       }
 
       const result = await redisClient.set(
@@ -628,5 +678,80 @@ router.post(
     }
   },
 );
+
+router.get("/bookings/my", authenticateToken, async function (req, res) {
+  const userId = req.user.userId;
+
+  try {
+    const result = await pool.query(
+      `SELECT 
+      b.id AS booking_id,
+      b.order_id,
+      b.event_id,
+      b.seat_id,
+      b.unit_price,
+      b.status AS booking_status,
+      b.created_at AS booking_created_at,
+      
+      bo.total_amount,
+      bo.status AS order_status,
+      
+      e.title AS event_title,
+      e.event_date,
+      e.venue,
+      e.city,
+      e.image_url,
+      
+      p.id AS payment_id,
+      p.amount AS payment_amount,
+      p.status AS payment_status,
+      
+      r.id AS refund_id,
+      r.amount AS refund_amount,
+      r.status AS refund_status,
+      r.processed_at AS refund_processed_at
+      
+      FROM bookings b
+      
+      JOIN events e ON e.id= b.event_id
+      
+      LEFT JOIN booking_orders bo
+      ON bo.id = b.order_id
+      
+      LEFT JOIN LATERAL(
+      SELECT id, amount, status
+      FROM payments
+      WHERE order_id = b.order_id
+      AND user_id = b.user_id
+      ORDER BY
+      CASE
+        WHEN status IN ('succeeded', 'refunded') THEN 0
+        WHEN status ='pending' THEN 1
+        ELSE 2
+      END,
+       id DESC
+      LIMIT 1
+      ) p ON true
+       
+      LEFT JOIN refunds r
+       ON r.booking_id = b.id
+       
+       WHERE b.user_id = $1
+       
+       ORDER BY e.event_date DESC, b.created_at DESC`,
+      [userId],
+    );
+
+    return res.status(200).json({
+      bookings: result.rows,
+    });
+  } catch (error) {
+    console.error("Failed to fetch user bookings:", error);
+
+    return res.status(500).json({
+      message: "Failed to fetch bookings",
+    });
+  }
+});
 
 module.exports = router;
