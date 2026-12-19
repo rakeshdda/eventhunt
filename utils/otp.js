@@ -11,4 +11,3 @@ function hashOTP(otp) {
     .digest("hex");
 }
 module.exports = { generateOTP, hashOTP };
-

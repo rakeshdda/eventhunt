@@ -4,15 +4,17 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 
 async function sendLoginOTP(email, otp) {
   const { data, error } = await resend.emails.send({
-    from: "EventHub <onboarding@resend.dev>",
+    from: "EventHunt <login@mail.eventhunt.tech>",
     to: [email],
-    subject: "Your EventHub Login OTP",
+    subject: `${otp} is your EventHunt login code`,
     html: `
-        <h2>EventHub Login Verification</h2>
-        <p> Your login Verification code is:</p>
-        <h1> ${otp}</h1>
-        <p> This code expires in 5 minutes</p>`,
-    text: `Your Eventhub login OTP is ${otp}. It expires in 5 minutes.`,
+        <div style="font-family:Arial,sans-serif">
+        <h2>EventHunt login verification</h2>
+        <p>Your login code is:</p>
+        <h1 style="letter-spacing:4px">${otp}</h1>
+        <p>This code expires in 5 minutes. If you didn't try to log in, ignore this email.</p>
+      </div>`,
+    text: `Your Eventhunt login OTP is ${otp}. It expires in 5 minutes.`,
   });
 
   if (error) {
