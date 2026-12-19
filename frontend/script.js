@@ -284,8 +284,7 @@ async function loadEvents(url = "/events") {
           <p>${esc(event.city)} . ${esc(event.category)}</p>
           <p>${esc(event.event_date)}</p>
           <strong>₹${esc(event.price)}</strong>
-       </div>
-      `;
+       </div>`;
       eventGrid.appendChild(card);
     });
     eventCount.textContent = `${events.length} events available`;
@@ -406,7 +405,6 @@ document.addEventListener("click", function (event) {
     cityDropdownBtn.classList.remove("active");
   }
 });
-
 
 const eventSearchBtn = document.getElementById("eventSearchBtn");
 
