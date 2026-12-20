@@ -149,7 +149,7 @@ router.post("/login", async function (req, res) {
 
     if (demoEmails.includes(normalizedEmail)) {
       const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET, {
-        expiredIn: "1h",
+        expiresIn: "1h",
       });
 
       res.cookie("token", token, {
