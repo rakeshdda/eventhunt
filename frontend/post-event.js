@@ -219,10 +219,29 @@ authForm.addEventListener("submit", async function (event) {
       authMessage.textContent = data.message;
       authMessage.style.color = "green";
 
-      passwordGroup.hidden = true;
-      otpGroup.hidden = false;
-      otpInput.required = true;
-      authSubmit.textContent = "Verify OTP";
+      if (data.message === "Demo login successful") {
+        loginButton.textContent = "Logout";
+
+        authOverlay.style.display = "none";
+
+        authForm.reset();
+
+        passwordGroup.hidden = false;
+        otpGroup.hidden = true;
+        otpInput.required = false;
+
+        authSubmit.textContent = "Login";
+
+        if (redirectAfterLogin) {
+          window.location.href = redirectAfterLogin;
+          redirectAfterLogin = null;
+        }
+      } else {
+        passwordGroup.hidden = true;
+        otpGroup.hidden = false;
+        otpInput.required = true;
+        authSubmit.textContent = "Verify OTP";
+      }
     }
   } catch (error) {
     console.log(error);
