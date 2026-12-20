@@ -12,6 +12,11 @@ const { generateOTP, hashOTP } = require("../utils/otp");
 
 const router = express.Router();
 
+const demoEmails = (process.env.DEMO_EMAILS || "")
+  .split(",")
+  .map((email) => email.trim().toLowerCase())
+  .filter(Boolean);
+
 const validateSignup = (req, res, next) => {
   const { name, email, password } = req.body;
 
@@ -139,6 +144,26 @@ router.post("/login", async function (req, res) {
     }
 
     await redisClient.del(`pw-fails:${email}`);
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (demoEmails.includes(normalizedEmail)) {
+      const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET, {
+        expiredIn: "1h",
+      });
+
+      res.cookie("token", token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: 60 * 60 * 1000,
+        path: "/",
+      });
+
+      return res.status(200).json({
+        message: "Demo login successful",
+      });
+    }
 
     const otp = generateOTP();
 
