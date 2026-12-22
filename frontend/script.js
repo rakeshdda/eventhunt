@@ -299,8 +299,7 @@ async function loadEvents(url = "/events") {
        <div class="event-info">
           <span class="event-category">${esc(event.category)}</span>
           <h3>${esc(event.title)}</h3>
-          <p>${esc(event.description) || ""}</p> 
-          <p>${esc(event.city)} . ${esc(event.category)}</p>
+          <p>${esc(event.city)}</p>
           <p>${esc(event.event_date)}</p>
           <strong>₹${esc(event.price)}</strong>
        </div>`;
@@ -386,6 +385,7 @@ document
     }
   });
 
+let selectedCity = "";
 const cityOptions = cityDropdownMenu.querySelectorAll("button");
 const selectedCityLabel = document.getElementById("selectedCityLabel");
 
@@ -396,9 +396,10 @@ cityDropdownBtn.addEventListener("click", function () {
 
 cityOptions.forEach(function (button) {
   button.addEventListener("click", async function () {
-    const selectedCity = button.dataset.city;
+    selectedCity = button.dataset.city;
 
     if (selectedCity === "all") {
+      selectedCity = "";
       selectedCityLabel.textContent = "Cities";
       await loadEvents("/events");
     } else {
@@ -430,15 +431,17 @@ const eventSearchBtn = document.getElementById("eventSearchBtn");
 eventSearchBtn.addEventListener("click", async function () {
   const searchInput = document.getElementById("eventSearchInput").value.trim();
 
-  let url = "/events?";
+  const params = new URLSearchParams();
 
   if (selectedCity) {
-    url += "city=" + encodeURIComponent(selectedCity) + "&";
+    params.set("city", selectedCity);
   }
 
   if (searchInput) {
-    url += "search=" + encodeURIComponent(searchInput);
+    params.set("search", searchInput);
   }
+
+  const url = params.toString() ? "/events?" + params.toString() : "/events";
 
   await loadEvents(url);
 

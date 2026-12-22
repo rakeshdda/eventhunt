@@ -138,19 +138,36 @@ router.get("/", async (req, res) => {
       return res.json(result.rows);
     }
     if (search) {
+      const words = search.trim().split(/\s+/);
+
+      const conditions = [];
+      const values = [];
+
+      words.forEach(function (word, index) {
+        const param = `$${index + 1}`;
+
+        conditions.push(`
+      (
+        title ILIKE ${param}
+        OR city ILIKE ${param}
+        OR category ILIKE ${param}
+      )
+    `);
+
+        values.push(`%${word}%`);
+      });
+
       const result = await pool.query(
-        `SELECT events.*,
-        users.name AS creator_name
-        FROM events
-        JOIN users ON events.created_by = users.id
-        WHERE(
-         title ILIKE $1
-        OR city ILIKE $1
-        OR category ILIKE $1
-        )
-         AND event_date >CURRENT_DATE
-        ORDER BY event_date`,
-        [`%${search}%`],
+        `
+      SELECT events.*,
+      users.name AS creator_name
+      FROM events
+      JOIN users ON events.created_by = users.id
+      WHERE ${conditions.join(" OR ")}
+      AND event_date > CURRENT_DATE
+      ORDER BY event_date
+    `,
+        values,
       );
 
       return res.json(result.rows);

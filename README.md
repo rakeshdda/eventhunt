@@ -3,6 +3,8 @@
 Event ticket booking where two people can't book the same seat.
 
 **Live:** https://eventhunt.tech
+**Source Code:** https://github.com/rakeshdda/eventhunt
+
 **Demo login:** `demo1@eventhunt.demo` / `DemoPassword`
 
 Open a second browser window as `demo2@eventhunt.demo` / `DemoPassword` to watch seats lock in real time. Demo accounts skip the email OTP.
@@ -69,7 +71,7 @@ Redis automatically expires the seat lock after its TTL, making the seat availab
 
 Payment and booking requests can be retried. Idempotency helps prevent duplicate processing when the same request is submitted more than once. A declined payment needs a fresh key, while a network error reuses the old one.
 
-### Why one origin for frontend and API?\*\*
+### Why one origin for frontend and API?
 
 Express serves both, so httpOnly cookies work with `SameSite=Lax` and no CORS setup.
 
