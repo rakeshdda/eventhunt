@@ -3,7 +3,7 @@
 Event ticket booking where two people can't book the same seat.
 
 **Live:** https://eventhunt.tech
-**Source Code:** https://github.com/rakeshdda/eventhunt
+
 
 **Demo login:** `demo1@eventhunt.demo` / `DemoPassword`
 
