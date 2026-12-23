@@ -180,7 +180,8 @@ main {
 .booking-poster {
   width: 180px;
   height: 125px;
-  object-fit: cover;
+  object-fit: contain;
+  background-color: #e5e7eb;
   border-radius: 9px;
   flex-shrink: 0;
 }

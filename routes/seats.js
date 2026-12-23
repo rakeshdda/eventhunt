@@ -698,6 +698,7 @@ router.get("/bookings/my", authenticateToken, async function (req, res) {
       
       e.title AS event_title,
       e.event_date,
+      e.event_time,
       e.venue,
       e.city,
       e.image_url,

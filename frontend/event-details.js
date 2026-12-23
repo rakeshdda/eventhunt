@@ -74,11 +74,6 @@ async function loadEventDetails() {
     eventData = event;
 
     document.getElementById("event-title").textContent = event.title;
-    document.getElementById("poster-title").textContent = event.title;
-    document.getElementById("poster-venue").textContent = event.venue;
-    document.getElementById("poster-date").textContent = formatDate(
-      event.event_date,
-    );
 
     document.getElementById("organizer-name").textContent = event.creator_name;
     document.getElementById("event-description").textContent =
@@ -94,6 +89,12 @@ async function loadEventDetails() {
     document.getElementById("event-price").textContent = event.price;
 
     const posterImage = document.getElementById("event-poster-img");
+
+    posterImage.onload = function () {
+      document
+        .querySelector(".event-poster")
+        .style.setProperty("--poster-bg", `url("${posterImage.src}")`);
+    };
     posterImage.src = event.image_url || "images/hero-event.jpg";
     posterImage.alt = event.title;
 
@@ -111,6 +112,78 @@ async function loadEventDetails() {
   }
 }
 loadEventDetails();
+
+document
+  .getElementById("my-bookings")
+  .addEventListener("click", async function (event) {
+    event.preventDefault();
+
+    try {
+      const response = await fetch("auth/me", {
+        credentials: "same-origin",
+      });
+
+      if (response.ok) {
+        window.location.href = "/my-bookings.html";
+        return;
+      }
+
+      redirectAfterLogin = "/my-bookings.html";
+
+      showLogin();
+
+      authForm.reset();
+
+      passwordGroup.hidden = false;
+      passwordInput.required = true;
+
+      otpGroup.hidden = true;
+      otpInput.required = false;
+
+      authSubmit.textContent = "Login";
+      authMessage.textContent = "";
+
+      authOverlay.style.display = "flex";
+    } catch (error) {
+      console.error("Authentication check failed:", error);
+    }
+  });
+
+document
+  .getElementById("my-events")
+  .addEventListener("click", async function (event) {
+    event.preventDefault();
+
+    try {
+      const response = await fetch("auth/me", {
+        credentials: "same-origin",
+      });
+
+      if (response.ok) {
+        window.location.href = "/my-events.html";
+        return;
+      }
+
+      redirectAfterLogin = "/my-events.html";
+
+      showLogin();
+
+      authForm.reset();
+
+      passwordGroup.hidden = false;
+      passwordInput.required = true;
+
+      otpGroup.hidden = true;
+      otpInput.required = false;
+
+      authSubmit.textContent = "Login";
+      authMessage.textContent = "";
+
+      authOverlay.style.display = "flex";
+    } catch (error) {
+      console.error("Authentication check failed:", error);
+    }
+  });
 
 checkAuthStatus();
 
